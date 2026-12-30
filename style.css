@@ -1,0 +1,59 @@
+:root {
+  --green-1: #d8f3dc;
+  --green-2: #b7e4c7;
+  --green-3: #95d5b2;
+  --green-6: #40916c;
+  --green-7: #2d6a4f;
+  --green-8: #1b4332;
+  --green-9: #081c15;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #eefaf0; color: var(--green-9); font: 1rem/1.5 system-ui, sans-serif; }
+header { background: var(--green-8); color: var(--green-1); }
+header > div, main { max-width: 54rem; margin: 0 auto; padding: 1.25rem 1rem; }
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
+h2 { margin: 0; font-size: 1.25rem; color: var(--green-8); }
+p { margin: .25rem 0 0; }
+section { margin: 1rem 0 3rem; }
+a { color: var(--green-7); font-weight: 600; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid var(--green-6); outline-offset: 2px; }
+select { padding: .5rem .75rem; font: inherit; color: inherit; background: #fff; border: 1px solid var(--green-6); border-radius: 8px; }
+.heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+
+table { width: 100%; margin-top: .75rem; background: #fff; border: 1px solid var(--green-2); border-radius: 12px; border-spacing: 0; overflow: hidden; }
+th, td { padding: .7rem 1rem; text-align: left; }
+td { border-top: 1px solid var(--green-1); }
+thead { background: var(--green-8); color: var(--green-1); }
+thead th { padding: 0; outline: 1px solid var(--green-8); } /* Hides the hairline between cells */
+th button { width: 100%; padding: .7rem 1rem; border: 0; background: none; font: inherit; font-weight: 600; color: inherit; text-align: inherit; cursor: pointer; }
+th button:hover { background: var(--green-7); }
+th button:focus-visible { outline-color: var(--green-3); outline-offset: -4px; }
+th button::after { content: " ↕"; opacity: .5; }
+th[aria-sort="ascending"] button::after { content: " ↑"; opacity: 1; }
+th[aria-sort="descending"] button::after { content: " ↓"; opacity: 1; }
+tbody tr:hover { background: #eefaf0; }
+small { display: block; font-size: .875rem; }
+.right { text-align: right; white-space: nowrap; }
+td.nowrap { white-space: nowrap; }
+
+/* A number with a bar showing its share of the highest one */
+.count { width: 34%; }
+.bar { display: grid; grid-template-columns: 1fr 2.75rem; align-items: center; font-variant-numeric: tabular-nums; text-align: right; }
+.bar i { height: .6rem; min-width: 4px; border-radius: 3px; background: var(--green-6); }
+
+/* The surer, the darker */
+.sure { display: inline-block; min-width: 3.75rem; padding: .1rem .5rem; border-radius: 99px; background: var(--green-1); text-align: center; font-variant-numeric: tabular-nums; }
+.sure.high { background: var(--green-3); }
+.sure.top { background: var(--green-7); color: #fff; }
+
+@media (max-width: 36rem) {
+  body { font-size: .9375rem; }
+  th, td, th button { padding-left: .5rem; padding-right: .5rem; }
+  th button { font-size: .875rem; }
+  th button::after { content: ""; }
+  th[aria-sort="ascending"] button::after { content: "↑"; }
+  th[aria-sort="descending"] button::after { content: "↓"; }
+  .bar { grid-template-columns: 1fr 2rem; }
+  .extra { display: none; }
+}

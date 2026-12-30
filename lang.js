@@ -1,0 +1,51 @@
+"use strict";
+
+// All the wording on the page. Visitors get French or English, from their
+// browser's language. Loaded before script.js, which uses LANG and TEXT.
+const LANG = navigator.language.toLowerCase().startsWith("fr") ? "fr" : "en";
+const TEXT = {
+  fr: {
+    title: "BirdNet-Pi",
+    about: "",
+    loading: "Chargement…",
+    failed: "Impossible de charger les données. Nouvel essai dans quelques minutes.",
+    empty: "Aucun oiseau enregistré pour l’instant.",
+    byDay: "Oiseaux par jour",
+    noBirds: "Aucun oiseau entendu ce jour-là.",
+    latest: "Dernières détections",
+    species: (n) => `Toutes les espèces (${n})`,
+    today: "Aujourd’hui",
+    yesterday: "Hier",
+    bird: "Oiseau",
+    count: "Détections",
+    hours: "Heures",
+    date: "Date",
+    confidence: "Confiance",
+    firstTime: "Première fois",
+    lastTime: "Dernière fois",
+    between: (from, to) => `${from} h – ${to} h`,
+    percent: (n) => `${n} %`,
+  },
+  en: {
+    title: "Birds heard here",
+    about: "Birds recognised from their songs by a microphone. Identification is automatic and can be wrong.",
+    loading: "Loading…",
+    failed: "The data can’t be loaded. Trying again in a few minutes.",
+    empty: "No birds recorded yet.",
+    byDay: "Birds by day",
+    noBirds: "No birds heard that day.",
+    latest: "Latest detections",
+    species: (n) => `All species (${n})`,
+    today: "Today",
+    yesterday: "Yesterday",
+    bird: "Bird",
+    count: "Detections",
+    hours: "Hours",
+    date: "Date",
+    confidence: "Confidence",
+    firstTime: "First heard",
+    lastTime: "Last heard",
+    between: (from, to) => `${from}:00 – ${to}:00`,
+    percent: (n) => `${n}%`,
+  },
+}[LANG];
