@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les oiseaux d’ici</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --green-1: #d8f3dc;
+  --green-2: #b7e4c7;
+  --green-3: #95d5b2;
+  --green-6: #40916c;
+  --green-7: #2d6a4f;
+  --green-8: #1b4332;
+  --green-9: #081c15;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #eefaf0; color: var(--green-9); font: 1rem/1.5 system-ui, sans-serif; }
+header { background: var(--green-8); color: var(--green-1); }
+header > div, main { max-width: 54rem; margin: 0 auto; padding: 1.25rem 1rem; }
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
+h2 { margin: 0; font-size: 1.25rem; color: var(--green-8); }
+p { margin: .25rem 0 0; }
+section { margin: 1rem 0 3rem; }
+a { color: var(--green-7); font-weight: 600; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid var(--green-6); outline-offset: 2px; }
+select { padding: .5rem .75rem; font: inherit; color: inherit; background: #fff; border: 1px solid var(--green-6); border-radius: 8px; }
+.heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+
+table { width: 100%; margin-top: .75rem; background: #fff; border: 1px solid var(--green-2); border-radius: 12px; border-spacing: 0; overflow: hidden; }
+th, td { padding: .7rem 1rem; text-align: left; }
+td { border-top: 1px solid var(--green-1); }
+thead { background: var(--green-8); color: var(--green-1); }
+thead th { padding: 0; outline: 1px solid var(--green-8); } /* Hides the hairline between cells */
+th button { width: 100%; padding: .7rem 1rem; border: 0; background: none; font: inherit; font-weight: 600; color: inherit; text-align: inherit; cursor: pointer; }
+th button:hover { background: var(--green-7); }
+th button:focus-visible { outline-color: var(--green-3); outline-offset: -4px; }
+th button::after { content: " ↕"; opacity: .5; }
+th[aria-sort="ascending"] button::after { content: " ↑"; opacity: 1; }
+th[aria-sort="descending"] button::after { content: " ↓"; opacity: 1; }
+tbody tr:hover { background: #eefaf0; }
+small { display: block; font-size: .875rem; }
+.right { text-align: right; white-space: nowrap; }
+td.nowrap { white-space: nowrap; }
+
+/* A number with a bar showing its share of the highest one */
+.count { width: 34%; }
+.bar { display: grid; grid-template-columns: 1fr 2.75rem; align-items: center; font-variant-numeric: tabular-nums; text-align: right; }
+.bar i { height: .6rem; min-width: 4px; border-radius: 3px; background: var(--green-6); }
+
+/* The surer, the darker */
+.sure { display: inline-block; min-width: 3.75rem; padding: .1rem .5rem; border-radius: 99px; background: var(--green-1); text-align: center; font-variant-numeric: tabular-nums; }
+.sure.high { background: var(--green-3); }
+.sure.top { background: var(--green-7); color: #fff; }
+
+@media (max-width: 36rem) {
+  body { font-size: .9375rem; }
+  th, td, th button { padding-left: .5rem; padding-right: .5rem; }
+  th button { font-size: .875rem; }
+  th button::after { content: ""; }
+  th[aria-sort="ascending"] button::after { content: "↑"; }
+  th[aria-sort="descending"] button::after { content: "↓"; }
+  .bar { grid-template-columns: 1fr 2rem; }
+  .extra { display: none; }
+}
+</style>
+</head>
+<body>
+<header><div>
+  <h1 data-text="title"></h1>
+  <p data-text="about"></p>
+</div></header>
+<main>
+  <p id="status" role="status"></p>
+  <div id="content" hidden>
+    <section>
+      <div class="heading">
+        <h2><label for="day" data-text="byDay"></label></h2>
+        <select id="day"></select>
+      </div>
+      <div id="day-table"></div>
+    </section>
+    <section><h2 data-text="latest"></h2><div id="latest-table"></div></section>
+    <section><h2 id="species-title"></h2><div id="species-table"></div></section>
+  </div>
+</main>
+
+<script>
+"use strict";
+
+const API = "https://birdnetpi.reviron-arthur.workers.dev/api/birds";
+const TIME_ZONE = "Europe/Paris"; // Where the microphone is.
+const REFRESH_MINUTES = 5;
+
+const LANG = navigator.language.toLowerCase().startsWith("fr") ? "fr" : "en";
+const TEXT = {
+  fr: {
+    title: "Les oiseaux d’ici",
+    about: "Oiseaux reconnus à leur chant par un micro. L’identification est automatique et peut se tromper.",
+    loading: "Chargement…",
+    failed: "Impossible de charger les données. Nouvel essai dans quelques minutes.",
+    empty: "Aucun oiseau enregistré pour l’instant.",
+    byDay: "Oiseaux par jour",
+    noBirds: "Aucun oiseau entendu ce jour-là.",
+    latest: "Dernières détections",
+    species: (n) => `Toutes les espèces (${n})`,
+    today: "Aujourd’hui",
+    yesterday: "Hier",
+    bird: "Oiseau",
+    count: "Détections",
+    hours: "Heures",
+    date: "Date",
+    confidence: "Confiance",
+    firstTime: "Première fois",
+    lastTime: "Dernière fois",
+    between: (from, to) => `${from} h – ${to} h`,
+    percent: (n) => `${n} %`,
+  },
+  en: {
+    title: "Birds heard here",
+    about: "Birds recognised from their songs by a microphone. Identification is automatic and can be wrong.",
+    loading: "Loading…",
+    failed: "The data can’t be loaded. Trying again in a few minutes.",
+    empty: "No birds recorded yet.",
+    byDay: "Birds by day",
+    noBirds: "No birds heard that day.",
+    latest: "Latest detections",
+    species: (n) => `All species (${n})`,
+    today: "Today",
+    yesterday: "Yesterday",
+    bird: "Bird",
+    count: "Detections",
+    hours: "Hours",
+    date: "Date",
+    confidence: "Confidence",
+    firstTime: "First heard",
+    lastTime: "Last heard",
+    between: (from, to) => `${from}:00 – ${to}:00`,
+    percent: (n) => `${n}%`,
+  },
+}[LANG];
+
+const $ = (id) => document.getElementById(id);
+let data = null;
+let shown = ""; // What is on screen, to skip redrawing when nothing changed
+const sorting = {}; // Table id -> { column, direction }, kept when data refreshes
+
+// Builds an element. Text is always added as text, never as HTML.
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(props)) node.setAttribute(name, value);
+  node.append(...children);
+  return node;
+}
+
+// ---------------------------------------------------------------- Dates
+
+// Dates stay "YYYY-MM-DD" strings in the microphone's own time zone. Noon UTC
+// is only used to do calendar maths and to format them.
+const asDate = (day) => new Date(`${day}T12:00:00Z`);
+const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: TIME_ZONE }).format(new Date());
+
+function daysAgo(n) {
+  const date = asDate(today());
+  date.setUTCDate(date.getUTCDate() - n);
+  return date.toISOString().slice(0, 10);
+}
+
+function dayName(day, month = "short") {
+  if (day === today()) return TEXT.today;
+  if (day === daysAgo(1)) return TEXT.yesterday;
+  return asDate(day).toLocaleDateString(LANG, {
+    timeZone: "UTC", day: "numeric", month, ...(month === "long" && { weekday: "long" }),
+  });
+}
+
+// ---------------------------------------------------------------- Tables
+
+// Fills a table that sorts when a heading is clicked. Each cell is
+// [what to show, value to sort by]. Columns with highestFirst start that way.
+function showTable(id, columns, rows) {
+  const body = el("tbody");
+  const headings = columns.map(({ label, style = "", highestFirst }, column) => {
+    const button = el("button", { type: "button" }, label);
+    button.addEventListener("click", () => {
+      const { column: current, direction } = sorting[id] ?? {};
+      sorting[id] = { column, direction: current === column ? -direction : highestFirst ? -1 : 1 };
+      sort();
+    });
+    return el("th", { scope: "col", class: style }, button);
+  });
+  const lines = rows.map((cells) => ({
+    cells,
+    row: el("tr", {}, ...cells.map(([content], i) => el("td", { class: columns[i].style ?? "" }, content))),
+  }));
+
+  function sort() {
+    const { column, direction } = sorting[id] ?? {};
+    headings.forEach((th, i) => {
+      if (i === column) th.setAttribute("aria-sort", direction === 1 ? "ascending" : "descending");
+      else th.removeAttribute("aria-sort");
+    });
+    if (column !== undefined) {
+      lines.sort((a, b) => {
+        const [x, y] = [a.cells[column][1], b.cells[column][1]];
+        return direction * (typeof x === "string" ? x.localeCompare(y, LANG) : x - y);
+      });
+    }
+    body.replaceChildren(...lines.map((line) => line.row));
+  }
+
+  sort();
+  $(id).replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...headings)), body));
+}
+
+function bar(count, highest) {
+  const fill = el("i");
+  fill.style.width = `${(count / highest) * 100}%`;
+  return el("div", { class: "bar" }, fill, count.toLocaleString(LANG));
+}
+
+function sureness(confidence) {
+  // BirdNET-Pi sets confidence to 0 when someone corrects the bird by hand.
+  if (!confidence) return "";
+  const percent = Math.round(confidence * 100);
+  return el("span", { class: `sure ${percent >= 90 ? "top" : percent >= 80 ? "high" : ""}` }, TEXT.percent(percent));
+}
+
+// The scientific name leads to the right article in any language.
+function birdLink(sci, com) {
+  const url = `https://${LANG}.wikipedia.org/w/index.php?${new URLSearchParams({ search: sci })}`;
+  return el("a", { href: url, lang: "fr" }, com);
+}
+
+function showDay() {
+  const names = new Map(data.species.map((s) => [s.sci, s.com]));
+  const birds = new Map();
+  for (const [date, hour, sci, count] of data.hours) {
+    if (date !== $("day").value) continue;
+    const bird = birds.get(sci) ?? { sci, com: names.get(sci) ?? sci, count: 0, first: hour, last: hour };
+    bird.count += count;
+    bird.first = Math.min(bird.first, hour);
+    bird.last = Math.max(bird.last, hour);
+    birds.set(sci, bird);
+  }
+  if (!birds.size) {
+    $("day-table").replaceChildren(el("p", {}, TEXT.noBirds));
+    return;
+  }
+  const list = [...birds.values()].sort((a, b) => b.count - a.count || a.com.localeCompare(b.com, LANG));
+  showTable("day-table",
+    [{ label: TEXT.bird }, { label: TEXT.count, style: "count", highestFirst: true }, { label: TEXT.hours, style: "right" }],
+    list.map((b) => [
+      [birdLink(b.sci, b.com), b.com],
+      [bar(b.count, list[0].count), b.count],
+      // "7:00 – 9:00" covers a bird last heard at 8:something.
+      [TEXT.between(b.first, b.last + 1), b.first],
+    ]));
+}
+
+function showDayChoices() {
+  const chosen = $("day").value;
+  const days = [...Array(7).keys()].map(daysAgo);
+  $("day").replaceChildren(...days.map((day) => {
+    const count = data.hours.reduce((sum, [date, , , n]) => (date === day ? sum + n : sum), 0);
+    return el("option", { value: day }, `${dayName(day, "long")} (${count})`);
+  }));
+  // Keep the visitor's choice, else start on the latest day with birds.
+  const newest = data.latest[0].date;
+  $("day").value = days.includes(chosen) ? chosen : days.includes(newest) ? newest : days[0];
+}
+
+function showLatest() {
+  showTable("latest-table",
+    [{ label: TEXT.date, highestFirst: true }, { label: TEXT.bird }, { label: TEXT.confidence, style: "right", highestFirst: true }],
+    data.latest.map((d) => [
+      [el("span", {}, d.time.slice(0, 5), el("small", {}, dayName(d.date))), `${d.date} ${d.time}`],
+      [birdLink(d.sci, d.com), d.com],
+      [sureness(d.confidence), d.confidence],
+    ]));
+}
+
+function showSpecies() {
+  $("species-title").textContent = TEXT.species(data.species.length);
+  showTable("species-table",
+    [{ label: TEXT.bird }, { label: TEXT.count, style: "count", highestFirst: true },
+      { label: TEXT.firstTime, style: "nowrap extra" }, { label: TEXT.lastTime, style: "nowrap", highestFirst: true }],
+    data.species.map((s) => [
+      [el("span", {}, birdLink(s.sci, s.com), el("small", {}, el("i", { lang: "la" }, s.sci))), s.com],
+      [bar(s.count, data.species[0].count), s.count],
+      [dayName(s.first), s.first],
+      [dayName(s.last.slice(0, 10)), s.last],
+    ]));
+}
+
+// ---------------------------------------------------------------- Page
+
+async function refresh() {
+  try {
+    const response = await fetch(API);
+    if (!response.ok) throw new Error(`${response.status} from ${API}`);
+    data = await response.json();
+  } catch (error) {
+    console.error(error);
+    if (!data) $("status").textContent = TEXT.failed;
+    return;
+  }
+  const state = today() + JSON.stringify(data);
+  if (state === shown) return;
+  shown = state;
+  $("status").textContent = data.latest.length ? "" : TEXT.empty;
+  $("content").hidden = !data.latest.length;
+  if (!data.latest.length) return;
+  showDayChoices();
+  showDay();
+  showLatest();
+  showSpecies();
+}
+
+document.documentElement.lang = LANG;
+document.title = TEXT.title;
+for (const node of document.querySelectorAll("[data-text]")) node.textContent = TEXT[node.dataset.text];
+$("status").textContent = TEXT.loading;
+$("day").addEventListener("change", showDay);
+refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, REFRESH_MINUTES * 60_000);
+</script>
+</body>
+</html>
