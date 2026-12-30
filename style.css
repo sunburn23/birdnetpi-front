@@ -47,7 +47,33 @@ td.nowrap { white-space: nowrap; }
 .sure.high { background: var(--green-3); }
 .sure.top { background: var(--green-7); color: #fff; }
 
+/* Birdex: a card per species, coloured once caught */
+.progress { height: .75rem; margin-top: .75rem; border-radius: 99px; background: var(--green-1); overflow: hidden; }
+.progress i { display: block; height: 100%; border-radius: 99px; background: var(--green-6); transition: width .4s; }
+#dex-score { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hint { margin-top: .5rem; font-size: .875rem; color: var(--green-7); }
+.filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.filters button { padding: .4rem .9rem; font: inherit; font-size: .875rem; color: var(--green-8); background: #fff; border: 1px solid var(--green-3); border-radius: 99px; cursor: pointer; }
+.filters button:hover { border-color: var(--green-6); }
+.filters button[aria-pressed="true"] { background: var(--green-8); border-color: var(--green-8); color: var(--green-1); }
+.dex { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: .6rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.card { display: flex; flex-direction: column; gap: .1rem; min-width: 0; padding: .6rem .75rem .7rem; background: #fff; border: 1px solid var(--green-3); border-radius: 12px; line-height: 1.3; }
+.card.caught { border-color: var(--green-6); box-shadow: inset 4px 0 0 var(--green-6); }
+.card.missing { background: none; border-style: dashed; color: #5c6f66; }
+.card.missing a { color: inherit; font-weight: 500; }
+.card > i { font-size: .8125rem; overflow-wrap: anywhere; }
+.card small { margin-top: .25rem; font-size: .8125rem; }
+.card.caught small { color: var(--green-7); }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-bottom: .15rem; }
+.number { margin-right: auto; font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums; opacity: .6; }
+.tag { padding: 0 .45rem; border-radius: 99px; font-size: .6875rem; font-weight: 600; line-height: 1.5; }
+.tag.now { background: var(--green-2); color: var(--green-8); }
+.tag.new { background: var(--green-7); color: #fff; }
+.tag.rare { background: #f4d58d; color: #5a3e00; cursor: help; }
+.dex .empty { grid-column: 1 / -1; }
+
 @media (max-width: 36rem) {
+  .dex { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
   body { font-size: .9375rem; }
   th, td, th button { padding-left: .5rem; padding-right: .5rem; }
   th button { font-size: .875rem; }

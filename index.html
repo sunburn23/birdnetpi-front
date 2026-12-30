@@ -26,6 +26,21 @@
     </section>
     <section><h2 data-text="latest"></h2><div id="latest-table"></div></section>
     <section><h2 id="species-title"></h2><div id="species-table"></div></section>
+    <section id="dex" hidden>
+      <div class="heading">
+        <h2 data-text="dex"></h2>
+        <p id="dex-score"></p>
+      </div>
+      <div class="progress"><i id="dex-bar"></i></div>
+      <p class="hint" data-text="dexAbout"></p>
+      <div class="filters" role="group" data-text-label="dexFilter">
+        <button type="button" data-filter="all"></button>
+        <button type="button" data-filter="caught"></button>
+        <button type="button" data-filter="missing"></button>
+        <button type="button" data-filter="now"></button>
+      </div>
+      <ol id="dex-grid" class="dex"></ol>
+    </section>
   </div>
 </main>
 </body>
