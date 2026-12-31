@@ -14,6 +14,13 @@ header > div, main { max-width: 54rem; margin: 0 auto; padding: 1.25rem 1rem; }
 h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
 h2 { margin: 0; font-size: 1.25rem; color: var(--green-8); }
 p { margin: .25rem 0 0; }
+
+/* The menu between the two pages */
+nav { display: flex; gap: .5rem; margin-top: 1rem; }
+nav a { padding: .35rem .9rem; border-radius: 99px; color: var(--green-1); font-weight: 600; }
+nav a:hover { background: var(--green-7); text-decoration: none; }
+nav a[aria-current="page"] { background: var(--green-1); color: var(--green-8); }
+nav a:focus-visible { outline-color: var(--green-3); }
 section { margin: 1rem 0 3rem; }
 a { color: var(--green-7); font-weight: 600; text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: .2em; }

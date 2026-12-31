@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birdex</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="lang.js" defer></script>
+<script src="common.js" defer></script>
+<script src="birdex.js" defer></script>
+</head>
+<body>
+<header><div>
+  <h1 data-text="title"></h1>
+  <p data-text="about"></p>
+  <nav data-text-label="menu">
+    <a href="./" data-text="navHome"></a>
+    <a href="birdex.html" aria-current="page" data-text="dex"></a>
+  </nav>
+</div></header>
+<main>
+  <p id="status" role="status"></p>
+  <div id="content" hidden>
+    <section id="dex">
+      <div class="heading">
+        <h2 data-text="dexTitle"></h2>
+        <p id="dex-score"></p>
+      </div>
+      <div class="progress"><i id="dex-bar"></i></div>
+      <p class="hint" data-text="dexAbout"></p>
+      <div class="filters" role="group" data-text-label="dexFilter">
+        <button type="button" data-filter="all"></button>
+        <button type="button" data-filter="caught"></button>
+        <button type="button" data-filter="missing"></button>
+        <button type="button" data-filter="now"></button>
+      </div>
+      <ol id="dex-grid" class="dex"></ol>
+    </section>
+  </div>
+</main>
+</body>
+</html>

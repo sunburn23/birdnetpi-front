@@ -1,7 +1,7 @@
 "use strict";
 
 // All the wording on the page. Visitors get French or English, from their
-// browser's language. Loaded before script.js, which uses LANG and TEXT.
+// browser's language. Loaded before the other scripts, which use LANG and TEXT.
 const LANG = navigator.language.toLowerCase().startsWith("fr") ? "fr" : "en";
 const TEXT = {
   fr: {
@@ -25,7 +25,10 @@ const TEXT = {
     lastTime: "Dernière fois",
     between: (from, to) => `${from} h – ${to} h`,
     percent: (n) => `${n} %`,
+    menu: "Pages",
+    navHome: "Détections",
     dex: "Birdex",
+    dexTitle: "Ma collection",
     dexAbout: "Pokedex des espèces d'oiseaux disponibles pour notre station",
     dexFilter: "Afficher",
     dexScore: (n, total) => `${n} / ${total} attrapées (${Math.round((n / total) * 100)} %)`,
@@ -60,7 +63,10 @@ const TEXT = {
     lastTime: "Last heard",
     between: (from, to) => `${from}:00 – ${to}:00`,
     percent: (n) => `${n}%`,
+    menu: "Pages",
+    navHome: "Detections",
     dex: "Birdex",
+    dexTitle: "My collection",
     dexAbout: "Every species the station can recognise here, depending on the season. A species is caught as soon as it is heard once.",
     dexFilter: "Show",
     dexScore: (n, total) => `${n} / ${total} caught (${Math.round((n / total) * 100)}%)`,
