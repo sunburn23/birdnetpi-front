@@ -7,30 +7,49 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script src="lang.js" defer></script>
-<script src="common.js" defer></script>
+<script src="birdex.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body>
 <header><div>
   <h1 data-text="title"></h1>
   <p data-text="about"></p>
-  <nav data-text-label="menu">
-    <a href="./" aria-current="page" data-text="navHome"></a>
-    <a href="birdex.html" data-text="dex"></a>
-  </nav>
+  <div class="tabs" role="tablist" data-text-label="menu">
+    <button type="button" role="tab" id="tab-detections" aria-controls="detections" data-text="navHome"></button>
+    <button type="button" role="tab" id="tab-birdex" aria-controls="birdex" data-text="dex"></button>
+  </div>
 </div></header>
 <main>
   <p id="status" role="status"></p>
   <div id="content" hidden>
-    <section>
-      <div class="heading">
-        <h2><label for="day" data-text="byDay"></label></h2>
-        <select id="day"></select>
-      </div>
-      <div id="day-table"></div>
-    </section>
-    <section><h2 data-text="latest"></h2><div id="latest-table"></div></section>
-    <section><h2 id="species-title"></h2><div id="species-table"></div></section>
+    <div id="detections" role="tabpanel" aria-labelledby="tab-detections">
+      <section>
+        <div class="heading">
+          <h2><label for="day" data-text="byDay"></label></h2>
+          <select id="day"></select>
+        </div>
+        <div id="day-table"></div>
+      </section>
+      <section><h2 data-text="latest"></h2><div id="latest-table"></div></section>
+      <section><h2 id="species-title"></h2><div id="species-table"></div></section>
+    </div>
+    <div id="birdex" role="tabpanel" aria-labelledby="tab-birdex" hidden>
+      <section>
+        <div class="heading">
+          <h2 data-text="dexTitle"></h2>
+          <p id="dex-score"></p>
+        </div>
+        <div class="progress"><i id="dex-bar"></i></div>
+        <p class="hint" data-text="dexAbout"></p>
+        <div class="filters" role="group" data-text-label="dexFilter">
+          <button type="button" data-filter="all"></button>
+          <button type="button" data-filter="caught"></button>
+          <button type="button" data-filter="missing"></button>
+          <button type="button" data-filter="now"></button>
+        </div>
+        <ol id="dex-grid" class="dex"></ol>
+      </section>
+    </div>
   </div>
 </main>
 </body>

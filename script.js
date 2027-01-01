@@ -1,9 +1,52 @@
 "use strict";
 
-// The home page: birds by day, latest detections, all species.
+// The page: a Detections tab (birds by day, latest detections, all species)
+// and a Birdex tab, drawn by birdex.js. Loaded after lang.js and birdex.js.
+
+const API = "https://birdnetpi.reviron-arthur.workers.dev/api/birds";
+const TIME_ZONE = "Europe/Paris"; // Where the microphone is.
+const REFRESH_MINUTES = 5;
+
+const $ = (id) => document.getElementById(id);
+
+// Builds an element. Text is always added as text, never as HTML.
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(props)) node.setAttribute(name, value);
+  node.append(...children);
+  return node;
+}
+
+// ---------------------------------------------------------------- Dates
+
+// Dates stay "YYYY-MM-DD" strings in the microphone's own time zone. Noon UTC
+// is only used to do calendar maths and to format them.
+const asDate = (day) => new Date(`${day}T12:00:00Z`);
+const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: TIME_ZONE }).format(new Date());
+
+function daysAgo(n) {
+  const date = asDate(today());
+  date.setUTCDate(date.getUTCDate() - n);
+  return date.toISOString().slice(0, 10);
+}
+
+function dayName(day, month = "short") {
+  if (day === today()) return TEXT.today;
+  if (day === daysAgo(1)) return TEXT.yesterday;
+  return asDate(day).toLocaleDateString(LANG, {
+    timeZone: "UTC", day: "numeric", month, ...(month === "long" && { weekday: "long" }),
+  });
+}
+
+// ---------------------------------------------------------------- Page
+
+// The scientific name leads to the right article in any language.
+function birdLink(sci, com) {
+  const url = `https://${LANG}.wikipedia.org/w/index.php?${new URLSearchParams({ search: sci })}`;
+  return el("a", { href: url, lang: "fr" }, com);
+}
 
 const sorting = {}; // Table id -> { column, direction }, kept when data refreshes
-let data = null;
 
 // ---------------------------------------------------------------- Tables
 
@@ -118,13 +161,68 @@ function showSpecies() {
     ]));
 }
 
+// ---------------------------------------------------------------- Tabs
+
+// The page has two tabs. The address ends in #birdex when that one is open,
+// so it can be shared or bookmarked.
+const TABS = ["detections", "birdex"];
+
+function showTab(name, focus = false) {
+  for (const tab of TABS) {
+    const button = $(`tab-${tab}`);
+    button.setAttribute("aria-selected", tab === name);
+    button.tabIndex = tab === name ? 0 : -1;
+    $(tab).hidden = tab !== name;
+  }
+  if (focus) $(`tab-${name}`).focus();
+  history.replaceState(null, "", name === TABS[0] ? location.pathname + location.search : `#${name}`);
+}
+
+for (const [i, tab] of TABS.entries()) {
+  const button = $(`tab-${tab}`);
+  button.addEventListener("click", () => showTab(tab));
+  // Arrow keys move between tabs, as screen reader users expect.
+  button.addEventListener("keydown", (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (step) showTab(TABS[(i + step + TABS.length) % TABS.length], true);
+  });
+}
+
 // ---------------------------------------------------------------- Page
 
-$("day").addEventListener("change", showDay);
-startPage(TEXT.title, (latest) => {
-  data = latest;
+let data = null; // The latest detections, also used by birdex.js
+let shown = ""; // What is on screen, to skip redrawing when nothing changed
+
+async function refresh() {
+  try {
+    const response = await fetch(API);
+    if (!response.ok) throw new Error(`${response.status} from ${API}`);
+    data = await response.json();
+  } catch (error) {
+    console.error(error);
+    if (!data) $("status").textContent = TEXT.failed;
+    return;
+  }
+  const state = today() + JSON.stringify(data);
+  if (state === shown) return;
+  shown = state;
+  $("status").textContent = data.latest.length ? "" : TEXT.empty;
+  $("content").hidden = !data.latest.length;
+  if (!data.latest.length) return;
   showDayChoices();
   showDay();
   showLatest();
   showSpecies();
-});
+  if (dex) showDex();
+}
+
+document.documentElement.lang = LANG;
+document.title = TEXT.title;
+for (const node of document.querySelectorAll("[data-text]")) node.textContent = TEXT[node.dataset.text];
+for (const node of document.querySelectorAll("[data-text-label]")) node.setAttribute("aria-label", TEXT[node.dataset.textLabel]);
+$("status").textContent = TEXT.loading;
+$("day").addEventListener("change", showDay);
+showTab(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : TABS[0]);
+refresh();
+loadDex();
+setInterval(() => { if (!document.hidden) refresh(); }, REFRESH_MINUTES * 60_000);

@@ -4,8 +4,7 @@
 // once with BirdNET's location model for Carros (threshold 0.03, its default).
 const SPECIES_LIST = "species.json";
 
-let dex = []; // The species list
-let data = null; // The latest detections
+let dex = null; // The species list, once loaded. The detections are script.js's data.
 let dexFilter = "all";
 
 // BirdNET's week of the year, 1 to 48: four per month, the 4th one taking
@@ -62,22 +61,19 @@ function dexCard({ sci, name, bird, now, rare, number }) {
 for (const button of document.querySelectorAll("[data-filter]")) {
   button.addEventListener("click", () => {
     dexFilter = button.dataset.filter;
-    if (data) showDex();
+    if (data?.latest.length && dex) showDex();
   });
 }
 
-(async () => {
+async function loadDex() {
   try {
     const response = await fetch(SPECIES_LIST);
     if (!response.ok) throw new Error(`${response.status} from ${SPECIES_LIST}`);
     dex = (await response.json()).species;
   } catch (error) {
     console.error(error);
-    $("status").textContent = TEXT.failed;
+    $("dex-score").textContent = TEXT.failed;
     return;
   }
-  startPage(`${TEXT.dex} · ${TEXT.title}`, (latest) => {
-    data = latest;
-    showDex();
-  });
-})();
+  if (data?.latest.length) showDex();
+}
